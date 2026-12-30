@@ -1,0 +1,102 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Rice Ledger · Rice Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f1;color:#183e32;font:15px Arial,sans-serif}main,nav{width:min(1140px,93%);margin:auto}header{background:#153f33;color:white}nav,.row,label,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{height:74px}strong{margin-right:auto;font: bold 24px Georgia}button,input{font:inherit;color:inherit;border:1px solid #d9dfd5;background:white;border-radius:8px;padding:11px 15px}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{filter:brightness(.93)}nav button{background:transparent;border-color:#ffffff55}nav button:last-child{background:#f3ce74;color:#193c30;border:none}svg{vertical-align:middle}button svg,h2 svg{margin-right:8px}section{position:relative;overflow:hidden;padding:42px 0 36px}h1{font:normal clamp(38px,4vw,58px) Georgia;letter-spacing:-2px;margin:0 0 10px}p{margin:0;color:#67756b;line-height:1.5}#art{position:absolute;right:0;bottom:0;width:52%;z-index:-1}article{display:grid;grid-template-columns:1.85fr 1fr;gap:24px;align-items:start}aside{position:sticky;top:15px}.card{background:#fff;border:1px solid #e0e3d8;border-radius:17px;padding:25px;box-shadow:0 3px 9px #203c2810;margin-bottom:20px}h2{font: bold 23px Georgia;margin:0}h2 svg{color:#49765b}.badge{background:#eaf1e5;padding:6px 12px;border-radius:30px;font-size:13px;font-weight:bold}.batch{margin-top:24px}.batch .row{font-size:13px;color:#64746b;margin-bottom:10px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}label, .field{min-width:0;position:relative}input{width:100%;min-width:0;font-weight:600;font-size:17px;padding:12px 28px 12px 35px;text-align:center;background:#fcfdf9;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}input:focus{outline:2px solid #528161}small,i{position:absolute;font:13px Arial;color:#738276;left:11px}i{left:auto;right:10px}aside label{display:block;font-size:14px;margin-top:19px}aside input{margin-top:8px;text-align:left;padding-left:34px}aside small{bottom:14px;font-size:16px}.summary{background:#164637;color:white;border:none}.summary .row{margin:18px 0;color:#e1ebe3}.summary b{color:white}hr{border:0;border-top:1px dashed #ffffff55;margin:22px 0}output{display:block;font:bold 40px Georgia;color:#ffda84;margin-top:6px}footer{margin-top:20px}footer button:first-child{flex:1;background:#edf4ea}.note{font-size:13px;margin-top:12px}#clear{color:#62756a;border:none} @media(max-width:1050px){article{grid-template-columns:1fr}#art{width:42%}.card{padding:18px}}@media(max-width:650px){#art{display:none}.grid{grid-template-columns:repeat(2,1fr)}nav button{padding:10px;font-size:12px}strong{font-size:18px}button svg{display:none}section{padding:25px 0}h2{font-size:20px}.card{padding:14px}.badge{padding:5px 8px}nav{gap:5px}}@media print{button,#art{display:none}article{display:block}.batch,aside{break-inside:avoid}.summary,.summary b,.summary .row,output,header{color:black}aside{position:static}}
+.batch .subtotal{background:#edf4ea;color:#204d39;border-radius:8px;padding:11px 13px;margin:10px 0 0;flex-wrap:wrap;font-size:14px}.subtotal b{font-size:17px}.subtotal span{font-variant-numeric:tabular-nums}
+
+.sack{min-width:0}.flag{width:100%;padding:7px 0;color:#64746b;border:0;font-size:13px;background:transparent}
+.flag:before{content:"○ ";font-size:15px}
+.flag[aria-pressed=true]{background:#ffedba;color:#714600}
+.flag[aria-pressed=true]:before{content:"✓ "}
+.sack:has(.flag[aria-pressed=true]) input{border-color:#cc952f;background:#fff9e8}
+
+@media print{.flag[aria-pressed=true]{display:block}}
+
+.batchTitle{flex-wrap:wrap}.batchTitle b{white-space:nowrap}
+.tableName{flex:1;min-width:145px;max-width:320px;padding:9px 12px;text-align:left;font-size:16px;color:#183e32}
+.tableName::placeholder{font-weight:400}.printName{display:none}
+@media print{.tableName{display:none}.printName{display:block;overflow-wrap:anywhere;font-weight:bold;font-size:16px}}
+@media screen and (max-width:550px){nav{flex-wrap:wrap;height:auto;padding:10px 0}nav strong{flex-basis:75%}nav button{flex:auto}}
+</style>
+<header><nav><svg width="33" height="42" viewBox="0 0 34 42" fill="#f4ce74"><path d="M6 40L27 5" stroke="#f4ce74" stroke-width="2"/><g id="ear"><path d="M13 31Q4 29 7 18Q15 23 13 31M14 32Q19 24 28 27Q22 35 14 32"/></g><use href="#ear" transform="translate(6 -10)"/><use href="#ear" transform="translate(11 -16) scale(.86)"/><path d="M25 10Q24 2 33 0Q32 8 25 10"/></svg><strong>Rice Ledger</strong><button onclick="print()"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6V1H14V6M4 13H1V6H17V13H14M4 10H14V17H4Z"/></svg>Print</button><button id="exportPDF">Export PDF</button><button id="fresh">＋ New calculation</button></nav></header>
+<main><section><h1>Rice Calculator</h1><p>Enter sack weights to calculate your total and payment.</p>
+<svg id="art" viewBox="0 0 600 165"><defs><linearGradient id="fade"><stop stop-color="#f8f8f1"/><stop offset=".4" stop-color="#f8f8f1" stop-opacity="0"/></linearGradient></defs>
+<circle cx="365" cy="87" r="56" fill="#f3ce76"/>
+<path fill="#d3debf" d="M0 118Q120 92 182 63T350 94Q480 26 600 80V165H0"/>
+<path fill="#a6bf94" d="M0 115Q100 54 285 107Q390 111 460 75T600 52V165H0"/>
+<path fill="#69936e" d="M0 115Q128 77 320 120Q510 64 600 83V165H0"/>
+<path fill="#e5d492" d="M0 123Q260 98 600 126V165H0"/>
+<g id="rows"></g><path fill="#204e39" d="M390 165Q546 117 600 106V165"/>
+<g id="plants"></g><path fill="url(#fade)" d="M0 0H600V165H0Z"/>
+<path stroke="#42634e" stroke-width="2" fill="none" d="M237 42q9 -2 14 5q3 -8 12 -9M270 26q7 0 10 4q4 -6 10 -6M296 52q6 0 9 4q3 -5 9 -6"/></svg></section>
+<article><div class="card"><div class="row"><h2><svg width="24" height="25" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 7L5 2Q12 4 19 2L16 7C28 22 21 23 12 23S-4 22 8 7ZM7 7H17M12 12V19M9 14L12 17L15 14"/></svg>Sack weights</h2><span class="badge" id="count"></span><button id="clear">Clear all</button></div>
+<p class="note">Tap Hunos under a sack to mark it. Tap again to remove the mark. Totals stay the same.</p><div id="list"></div><footer><button id="add">＋ Add sack</button><button id="remove">Remove last</button></footer></div>
+<aside><div class="card"><h2>Payment details</h2>
+<label>Price per kg<input id="rate" required value="19" type="number" min="0" step="0.01"><small>₱</small></label>
+<label>Advance payment<input id="paid" value="20000" type="number" min="0" step="0.01"><small>₱</small></label>
+<label>Weight adjustment (kg)<input id="adj" type="number" step="0.01" value="8"><small>±</small></label>
+<p class="note" id="why">The handwritten subtotals exceed the listed weights by 8 kg. Set to 0 to use only the entries.</p></div>
+<div class="card summary" aria-live="polite"><h2>Calculation summary</h2><div id="results"></div><hr><span id="due"></span><output id="balance"></output></div>
+<button id="restore">Restore photo example</button></aside></article></main>
+<script>
+const [rows,plants,list,count,remove,adj,rate,paid,results,due,balance,why,add,fresh,restore]="rows plants list count remove adj rate paid results due balance why add fresh restore".split(" ").map(id=>document.getElementById(id))
+for(let n=0;n<16;n++)rows.innerHTML+='<path fill="none" stroke="#54815a" stroke-width="'+(2+n*.22)+'" d="M350 115 Q'+(n*42-100)+' 119 '+(n*58-220)+' 170"/>'
+for(let n=0;n<8;n++){
+let grains=''
+for(let j=0;j<10;j++)grains+='<ellipse cx="'+(8+j*4)+'" cy="'+(j*j*.35+3+(j%2)*7)+'" rx="3" ry="7" transform="rotate(-28 '+(8+j*4)+' '+(j*j*.35+3+(j%2)*7)+')"/>'
+plants.innerHTML+='<g transform="translate('+(445+n*21)+' '+(74-41*Math.sin(n*2)+n*2)+') scale(-1 1)" fill="#c59639"><path d="M-25 135Q-16 -50 43 36" fill="none" stroke="#956e28" stroke-width="2"/>'+grains+'<path fill="#315f40" d="M-23 125Q-16 58 24 39Q-9 70 -23 125M-21 103Q-22 50 -54 17Q-25 42 -21 103"/></g>'}
+const sample=[54,53,54,53,53,55,56,52,53,54,58,54,52,54,58,52,51,55,57,56,54,57,57,57,59,58,58,56,60,58,58,58,58,59,59,57,59,58,55,53,57,58,55,56,59,57,56,58,58,58,55,55,54,53,53,55]
+let weights=[...sample]
+const marked=new Set()
+const names=[]
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),money=n=>'₱'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+function render(){
+list.innerHTML=''
+for(let j=0;j<weights.length;j+=10){
+let part=weights.slice(j,j+10)
+list.innerHTML+='<div class="batch"><div class="row batchTitle"><b>Sacks '+(j+1)+'–'+(j+part.length)+'</b><input class="tableName" type="text" data-group="'+(j/10)+'" aria-label="Name for table '+(j/10+1)+'" placeholder="Table name (optional)"><span class="printName"></span></div><div class="grid">'+part.map((v,k)=>'<div class="sack"><label><small>'+(j+k+1)+'</small><input aria-label="Sack '+(j+k+1)+' kg" type="number" min="0" step=".01" placeholder="–" value="'+v+'"><i>kg</i></label><button class="flag" data-index="'+(j+k)+'" aria-label="Hunos sack '+(j+k+1)+'" aria-pressed="'+marked.has(j+k)+'">Hunos</button></div>').join('')+'</div><div class="row subtotal"><span class="sub"></span><b></b></div></div>'}
+names.length=Math.ceil(weights.length/10)
+list.querySelectorAll('.tableName').forEach((field,i)=>{
+field.value=names[i]||''
+field.nextElementSibling.textContent=field.value
+})
+remove.disabled=weights.length===1
+calc()}
+function calc(){
+weights=Array.from(list.querySelectorAll('.sack input'),e=>e.value)
+count.textContent=weights.filter(x=>+x>0).length+' sacks'
+let total=0
+document.querySelectorAll('.sub').forEach((e,j)=>{let sum=weights.slice(j*10,j*10+10).reduce((s,v)=>s+Math.max(0,+v),0);total+=sum;const valid=!e.closest('.batch').querySelector('input:invalid') && rate.validity.valid && rate.value!==''
+e.textContent=valid?fmt(sum)+' kg × ₱'+fmt(+rate.value)+'/kg':fmt(sum)+' kg'
+e.nextElementSibling.textContent=valid?money(Math.round(Math.round(sum*100)*Math.round(rate.value*100)/100)/100):'—'})
+let net=total+Number(adj.value),gross=Math.round(net*rate.value*100)/100,left=gross-paid.value
+let invalid=document.querySelector('input:invalid')||net<0
+results.innerHTML=[['Sack weight',fmt(total)+' kg'],['Adjustment',fmt(+adj.value)+' kg'],['Total weight',fmt(net)+' kg'],['Gross amount',money(gross)],['Advance payment',money(+paid.value)]].map(([k,v])=>'<div class="row">'+k+'<b>'+(invalid?'—':v)+'</b></div>').join('')
+due.textContent=invalid?'Check weights and payment values':left<0?'Overpayment':'Balance due'
+balance.textContent=invalid?'—':money(Math.abs(left))}
+document.oninput=e=>{
+if(e.target.matches('.tableName')){
+names[e.target.dataset.group]=e.target.value
+e.target.nextElementSibling.textContent=e.target.value
+return
+}
+if(list.contains(e.target)||e.target===adj)why.hidden=true;calc()}
+function append(){weights.push('');render();let a=list.querySelectorAll('.sack input');a[a.length-1].focus()}
+add.onclick=append
+list.onclick=e=>{
+const button=e.target.closest('.flag')
+if(!button)return
+const index=Number(button.dataset.index)
+if(marked.has(index))marked.delete(index)
+else marked.add(index)
+button.setAttribute('aria-pressed',marked.has(index))
+}
+list.onkeydown=e=>{
+if(e.target.matches('.tableName')&&e.key==='Enter'){
+e.target.closest('.batch').querySelector('.sack input').select()
+return
+}
+if(e.target.matches('input')&&e.key==='Enter'){let a=[...list.querySelectorAll('.sack input')],next=a[a.indexOf(e.target)+1];if(next)next.select();else append()}}
+remove.onclick=()=>{marked.delete(weights.length-1);weights.pop();why.hidden=true;render()}
+function reset(mode){if(!confirm('Replace current entries?'))return;marked.clear();names.length=0;weights=mode===2?[...sample]:Array(10).fill('');adj.value=mode===2?8:0;why.hidden=mode!==2;if(mode!==0){rate.value=19;paid.value=mode===2?20000:0}render();window.scrollTo(0,0)}
+fresh.onclick=()=>reset(1);document.getElementById("clear").onclick=()=>reset(0);restore.onclick=()=>reset(2);render()
+</script><script defer src="pdf-lib.js"></script><script defer src="font.js"></script><script defer src="export.js"></script></html>
